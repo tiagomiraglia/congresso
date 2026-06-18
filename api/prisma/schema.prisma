@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StatusPessoa {
+  ATIVO
+  INATIVO
+}
+
+enum TipoPessoa {
+  APOIADOR
+  PROFISSIONAL_SAUDE
+}
+
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+  SABADO
+  DOMINGO
+}
+
+enum PeriodoDisponibilidade {
+  MANHA
+  TARDE
+}
+
+enum StatusEscala {
+  AGENDADA
+  AVISO_ENVIADO
+  CONFIRMADA
+  RECUSADA
+  SEM_RESPOSTA
+  SUBSTITUIDA
+  CANCELADA
+}
+
+enum StatusConfirmacao {
+  PENDENTE
+  CONFIRMADO
+  RECUSADO
+  EXPIRADO
+}
+
+enum DirecaoMensagem {
+  ENVIADA
+  RECEBIDA
+}
+
+enum StatusMensagem {
+  PENDING
+  ENVIADA
+  ENTREGUE
+  LIDA
+  ERRO
+}
+
+model Pessoa {
+  id               String       @id @default(uuid())
+  nome             String
+  telefone         String       @unique
+  congregacao      String?
+  cidade           String?
+  tipoPessoa       TipoPessoa   @default(APOIADOR)
+  status           StatusPessoa @default(ATIVO)
+
+  escalas          Escala[]
+  confirmacoes     ConfirmacaoEscala[]
+  mensagens        MensagemWhatsApp[]
+  disponibilidades DisponibilidadePessoa[]
+
+  criadoEm         DateTime @default(now())
+  atualizadoEm     DateTime @updatedAt
+
+  @@map("pessoas")
+}
+
+model DisponibilidadePessoa {
+  id            String @id @default(uuid())
+
+  pessoaId      String
+  pessoa        Pessoa @relation(fields: [pessoaId], references: [id], onDelete: Cascade)
+
+  diaSemana     DiaSemana
+  periodo       PeriodoDisponibilidade
+
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+
+  @@unique([pessoaId, diaSemana, periodo])
+  @@map("disponibilidades_pessoa")
+}
+
+model Escala {
+  id              String       @id @default(uuid())
+  titulo          String
+  descricao       String?
+  dataHoraInicio  DateTime
+  dataHoraFim     DateTime?
+  status          StatusEscala @default(AGENDADA)
+
+  avisoEnviado    Boolean      @default(false)
+  avisoEnviadoEm  DateTime?
+  confirmadoEm    DateTime?
+
+  pessoaId        String
+  pessoa          Pessoa       @relation(fields: [pessoaId], references: [id])
+
+  confirmacoes    ConfirmacaoEscala[]
+  mensagens       MensagemWhatsApp[]
+
+  criadoEm        DateTime @default(now())
+  atualizadoEm    DateTime @updatedAt
+
+  @@map("escalas")
+}
+
+model ConfirmacaoEscala {
+  id              String             @id @default(uuid())
+  codigo          String?            @unique
+  status          StatusConfirmacao  @default(PENDENTE)
+  resposta        String?
+  respondidoEm    DateTime?
+
+  escalaId        String
+  escala          Escala             @relation(fields: [escalaId], references: [id])
+
+  pessoaId        String
+  pessoa          Pessoa             @relation(fields: [pessoaId], references: [id])
+
+  mensagemId      String?
+  mensagem        MensagemWhatsApp?  @relation(fields: [mensagemId], references: [id])
+
+  criadoEm        DateTime @default(now())
+  atualizadoEm    DateTime @updatedAt
+
+  @@map("confirmacoes_escala")
+}
+
+model MensagemWhatsApp {
+  id                  String          @id @default(uuid())
+  whatsappMessageId   String?         @unique
+  telefone            String
+  conteudo            String
+  direcao             DirecaoMensagem
+  status              StatusMensagem  @default(PENDING)
+
+  escalaId            String?
+  escala              Escala?         @relation(fields: [escalaId], references: [id])
+
+  pessoaId            String?
+  pessoa              Pessoa?         @relation(fields: [pessoaId], references: [id])
+
+  confirmacoes        ConfirmacaoEscala[]
+
+  criadaEm            DateTime @default(now())
+  atualizadaEm        DateTime @updatedAt
+
+  @@map("mensagens_whatsapp")
+}

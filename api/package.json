@@ -1,0 +1,21 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "main": "src/express.js",
+  "scripts": {
+    "start": "node src/express.js",
+    "dev": "node --watch src/express.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "@whiskeysockets/baileys": "^7.0.0-rc13",
+    "express": "^5.1.0",
+    "pg": "^8.21.0",
+    "pino": "^10.3.1",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.8.0"
+  }
+}

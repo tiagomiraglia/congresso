@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: congresso_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: congresso
+      POSTGRES_PASSWORD: congresso123
+      POSTGRES_DB: congresso_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
